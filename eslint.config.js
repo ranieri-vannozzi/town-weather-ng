@@ -3,6 +3,7 @@ const eslint = require('@eslint/js');
 const { defineConfig } = require('eslint/config');
 const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
+const eslintConfigPrettier = require('eslint-config-prettier/flat');
 
 module.exports = defineConfig([
   {
@@ -94,4 +95,6 @@ module.exports = defineConfig([
       '@angular-eslint/template/prefer-self-closing-tags': 'error',
     },
   },
+  // Last: turns off the rules that would conflict with Prettier's formatting.
+  eslintConfigPrettier,
 ]);

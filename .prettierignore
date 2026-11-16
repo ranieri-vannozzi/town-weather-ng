@@ -1,0 +1,6 @@
+# Build cache (.gitignore, which Prettier also reads, covers only .angular/cache)
+/.angular
+
+# Written by npm
+package-lock.json
+
