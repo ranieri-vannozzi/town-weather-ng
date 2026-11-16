@@ -41,12 +41,11 @@ module.exports = defineConfig([
           style: 'kebab-case',
         },
       ],
-      // OnPush is the default since Angular 22: forbid both Eager and a redundant explicit OnPush.
+      // OnPush is the default since Angular 22: an explicit one is redundant.
       '@angular-eslint/prefer-on-push-component-change-detection': [
         'error',
         { allowExplicitOnPush: false },
       ],
-      // Private members use the TypeScript modifier with a leading underscore.
       '@typescript-eslint/naming-convention': [
         'error',
         {
@@ -95,6 +94,6 @@ module.exports = defineConfig([
       '@angular-eslint/template/prefer-self-closing-tags': 'error',
     },
   },
-  // Last: turns off the rules that would conflict with Prettier's formatting.
+  // Last, to turn off the rules that conflict with Prettier.
   eslintConfigPrettier,
 ]);

@@ -1,32 +1,20 @@
-/*
- * Global stylesheet, in plain CSS because Sass cannot process Tailwind's `@import` rules.
- *
- * Cascade layers: PrimeNG sits after Tailwind's base (preflight) and before its utilities, so
- * utility classes can adjust PrimeNG components without `!important`. Keep this order identical
- * to `cssLayer.order` in app.config.ts: this declaration applies from the first paint, PrimeNG's
- * own one only once its first component renders (it is then inserted first in <head>).
- */
+/* Utilities must override PrimeNG. Keep identical to cssLayer.order in app.config.ts, which
+   PrimeNG declares only once its first component renders. */
 @layer properties, theme, base, primeng, components, utilities;
 
-/* Scan only the sources for class names, not README, public/ or local notes. */
 @import 'tailwindcss' source('.');
 @import 'tailwindcss-primeui';
 
-/* System font stack: the OS interface font first, no web font to download. */
 @theme {
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-/*
- * The page follows the PrimeNG theme tokens, so it switches to dark mode together with the
- * components. The tokens are injected after bootstrap: `color-scheme` and the system color
- * fallbacks avoid a white flash on first paint with a dark system preference.
- */
 @layer base {
   :root {
     color-scheme: light dark;
   }
 
+  /* Fallbacks until PrimeNG injects its tokens, to avoid a white flash in dark mode. */
   body {
     background: light-dark(var(--p-surface-50, Canvas), var(--p-surface-950, Canvas));
     color: var(--p-text-color, CanvasText);

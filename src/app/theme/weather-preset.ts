@@ -1,12 +1,6 @@
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 
-/**
- * Aura with a sky primary palette, a natural fit for a weather application.
- * Aura's tokens use `light-dark()`: the light value is darkened from sky.500 to sky.700,
- * so white text on primary surfaces and the focus ring meet the WCAG AA contrast ratios,
- * while the dark value keeps Aura's defaults.
- */
 export const WeatherPreset = definePreset(Aura, {
   semantic: {
     primary: {
@@ -21,6 +15,7 @@ export const WeatherPreset = definePreset(Aura, {
       800: '{sky.800}',
       900: '{sky.900}',
       950: '{sky.950}',
+      // Light values darkened (sky.700 base) for WCAG AA contrast; dark values are Aura's.
       color: 'light-dark({primary.700}, {primary.400})',
       contrastColor: 'light-dark(#ffffff, {surface.900})',
       hoverColor: 'light-dark({primary.800}, {primary.300})',
