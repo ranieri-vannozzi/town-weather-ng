@@ -10,7 +10,16 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     providePrimeNG({
-      theme: { preset: WeatherPreset },
+      theme: {
+        preset: WeatherPreset,
+        options: {
+          // Keep identical to the @layer statement in styles.css.
+          cssLayer: {
+            name: 'primeng',
+            order: 'properties, theme, base, primeng, components, utilities',
+          },
+        },
+      },
       license: PRIMEUI_LICENSE_KEY,
     }),
   ],
