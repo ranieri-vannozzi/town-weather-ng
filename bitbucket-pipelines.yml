@@ -1,0 +1,22 @@
+image: node:24.20.0
+
+definitions:
+  caches:
+    npm: ~/.npm
+  steps:
+    - step: &test-and-build
+        name: Test and build
+        caches:
+          - npm
+        script:
+          - npm ci
+          - npm run test:ci
+          - npm run build
+
+pipelines:
+  pull-requests:
+    '**':
+      - step: *test-and-build
+  branches:
+    main:
+      - step: *test-and-build
