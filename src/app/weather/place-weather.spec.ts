@@ -66,6 +66,48 @@ describe('PlaceWeather', () => {
     expect(element.textContent).not.toContain('Current weather');
   });
 
+  it('should keep the focused retry button on screen while the weather loads again', async () => {
+    const retried = new Subject<Forecast>();
+    getForecast
+      .mockReturnValueOnce(throwError(() => new Error('offline')))
+      .mockReturnValueOnce(retried);
+    const element = await render(FIRENZE);
+    const button = element.querySelector<HTMLButtonElement>('p-button button');
+    button?.focus();
+
+    button?.click();
+    await fixture.whenStable();
+
+    expect(getForecast).toHaveBeenNthCalledWith(2, FIRENZE);
+    expect(document.activeElement).toBe(button);
+    expect(button?.textContent).toContain('Trying again');
+    expect(announcement(element)).toBe('Loading the weather...');
+
+    retried.next(FORECAST);
+    await fixture.whenStable();
+
+    expect(announcement(element)).toBe('Weather loaded');
+  });
+
+  it('should show the error again when the retry fails too', async () => {
+    getForecast.mockReturnValue(throwError(() => new Error('offline')));
+    const element = await render(FIRENZE);
+
+    element.querySelector<HTMLButtonElement>('p-button button')?.click();
+    await fixture.whenStable();
+
+    expect(element.querySelector('p-button button')?.textContent).toContain('Try again');
+    expect(element.querySelector('p-button button')?.textContent).not.toContain('Trying');
+  });
+
+  it('should show placeholders while the weather loads', async () => {
+    getForecast.mockReturnValue(new Subject<Forecast>());
+
+    const element = await render(FIRENZE);
+
+    expect(element.querySelectorAll('p-skeleton')).toHaveLength(2);
+  });
+
   it('should load the forecast again when the coordinates change', async () => {
     await render(FIRENZE);
 

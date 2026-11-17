@@ -140,6 +140,37 @@ describe('PlacePage', () => {
     expect(text()).not.toContain('Place not found');
   });
 
+  it('should keep the focused retry button on screen while the place loads again', async () => {
+    const retried = new Subject<Place | null>();
+    findById
+      .mockReturnValueOnce(throwError(() => new Error('offline')))
+      .mockReturnValueOnce(retried);
+    await harness.navigateByUrl('/places/3176959');
+    const button = harness.routeNativeElement?.querySelector<HTMLButtonElement>('p-button button');
+    button?.focus();
+
+    button?.click();
+    await harness.fixture.whenStable();
+
+    expect(findById).toHaveBeenNthCalledWith(2, 3176959);
+    expect(button?.isConnected).toBe(true);
+    expect(document.activeElement).toBe(button);
+    expect(button?.textContent).toContain('Trying again');
+
+    retried.next(FIRENZE);
+    await harness.fixture.whenStable();
+
+    expect(harness.routeNativeElement?.querySelector('h2')?.textContent).toBe('Firenze');
+  });
+
+  it('should show placeholders while the place loads', async () => {
+    findById.mockReturnValue(new Subject<Place | null>());
+
+    await harness.navigateByUrl('/places/3176959');
+
+    expect(harness.routeNativeElement?.querySelector('p-skeleton')).not.toBeNull();
+  });
+
   it('should send unknown paths to the home page', async () => {
     await harness.navigateByUrl('/nowhere');
 

@@ -1,6 +1,6 @@
 <p role="status" class="sr-only">{{ announcement() }}</p>
 
-@switch (state().status) {
+@switch (retrying() ? 'error' : state().status) {
   @case ('success') {
     @if (place(); as place) {
       <h2 class="text-2xl font-semibold">{{ place.name }}</h2>
@@ -15,9 +15,21 @@
   }
   @case ('error') {
     <h2 class="text-xl font-semibold">The place could not be loaded</h2>
-    <p class="mt-1 text-muted-color">Check your connection and reload the page.</p>
+    <p class="mt-1 text-muted-color">Check your connection and try again.</p>
+    <p-button
+      class="mt-4 inline-block"
+      [label]="retrying() ? 'Trying again...' : 'Try again'"
+      [outlined]="true"
+      (onClick)="retry()"
+    />
   }
   @default {
-    <p aria-hidden="true" class="text-muted-color">Loading the place...</p>
+    <p-skeleton width="12rem" height="2rem" />
+    <p-skeleton class="mt-2 block" width="8rem" />
+    <!-- Same heights as the weather placeholders, so the layout does not jump between them. -->
+    <div class="mt-6 grid gap-4">
+      <p-skeleton height="11rem" />
+      <p-skeleton height="24rem" />
+    </div>
   }
 }

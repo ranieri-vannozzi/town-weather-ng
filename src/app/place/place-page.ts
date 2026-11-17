@@ -1,10 +1,17 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { of, switchMap } from 'rxjs';
+import { Button } from 'primeng/button';
+import { Skeleton } from 'primeng/skeleton';
+import { Subject, of, switchMap } from 'rxjs';
 import { GeocodingService } from '../api/geocoding/geocoding.service';
 import { APP_TITLE } from '../app-title';
-import { EMPTY_STATE, LOADING_STATE, toLoadState } from '../shared/async/load-state';
+import {
+  EMPTY_STATE,
+  LOADING_STATE,
+  loadWithRetries,
+  toLoadState,
+} from '../shared/async/load-state';
 import { PlaceLocationPipe } from '../shared/place/place-location.pipe';
 import { PlaceWeather } from '../weather/place-weather';
 
@@ -16,7 +23,7 @@ function parsePlaceId(value: string): number | null {
 
 @Component({
   selector: 'app-place-page',
-  imports: [PlaceLocationPipe, PlaceWeather],
+  imports: [Button, PlaceLocationPipe, PlaceWeather, Skeleton],
   templateUrl: './place-page.html',
 })
 export class PlacePage {
@@ -28,7 +35,9 @@ export class PlacePage {
         const id = parsePlaceId(value);
         return id === null
           ? of(EMPTY_STATE)
-          : this._geocoding.findById(id).pipe(toLoadState((place) => place === null));
+          : loadWithRetries(this._retries, () =>
+              this._geocoding.findById(id).pipe(toLoadState((place) => place === null)),
+            );
       }),
     ),
     { initialValue: LOADING_STATE },
@@ -41,6 +50,11 @@ export class PlacePage {
     },
     { equal: (previous, current) => previous?.id === current?.id },
   );
+  // On while the retried request loads: the error and its focused button stay on screen.
+  protected readonly retrying = linkedSignal<string, boolean>({
+    source: () => this.state().status,
+    computation: (status, previous) => status === 'loading' && (previous?.value ?? false),
+  });
   // One live region that is always in the DOM: a region inserted with its text is often not read.
   protected readonly announcement = computed(() => {
     const state = this.state();
@@ -57,6 +71,7 @@ export class PlacePage {
   });
 
   private readonly _title = inject(Title);
+  private readonly _retries = new Subject<void>();
   private readonly _geocoding = inject(GeocodingService);
 
   constructor() {
@@ -71,5 +86,12 @@ export class PlacePage {
         );
       }
     });
+  }
+
+  protected retry(): void {
+    if (!this.retrying()) {
+      this.retrying.set(true);
+      this._retries.next();
+    }
   }
 }

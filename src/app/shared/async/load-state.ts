@@ -1,4 +1,4 @@
-import { OperatorFunction, catchError, map, of, startWith } from 'rxjs';
+import { Observable, OperatorFunction, catchError, map, of, startWith, switchMap } from 'rxjs';
 
 export type LoadState<T> =
   | { readonly status: 'idle' }
@@ -21,4 +21,12 @@ export function toLoadState<T>(
       startWith(LOADING_STATE),
       catchError((error: unknown) => of<LoadState<T>>({ status: 'error', error })),
     );
+}
+
+// Loads once, then again on every retry; a retry cancels a load that is still running.
+export function loadWithRetries<T>(
+  retries: Observable<unknown>,
+  load: () => Observable<LoadState<T>>,
+): Observable<LoadState<T>> {
+  return retries.pipe(startWith(undefined), switchMap(load));
 }
