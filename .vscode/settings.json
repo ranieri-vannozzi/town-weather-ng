@@ -1,0 +1,11 @@
+{
+  // The built-in CSS language service flags Tailwind 4 syntax (@theme, source()) as errors.
+  "files.associations": {
+    "**/src/styles.css": "tailwindcss"
+  },
+  // Prettier does not claim the tailwindcss language: register it for the file explicitly.
+  "prettier.documentSelectors": ["**/src/styles.css"],
+  "[tailwindcss]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
+}
