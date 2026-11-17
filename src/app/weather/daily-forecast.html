@@ -1,0 +1,33 @@
+<section
+  class="rounded-border border border-surface bg-surface-0 p-4 shadow-sm sm:p-6 dark:bg-surface-900"
+>
+  <h3 class="text-sm font-medium text-muted-color">Daily forecast</h3>
+
+  <!-- Tailwind removes the list markers, and Safari then drops the list semantics. -->
+  <ol role="list" class="mt-2 divide-y">
+    @for (day of days(); track day.date; let first = $first) {
+      @let condition = day.weatherCode | weatherCondition;
+      @let max = day.maxTemperature | temperature;
+      @let min = day.minTemperature | temperature;
+      <li class="flex items-center gap-3 border-surface py-3">
+        <!-- One sentence per day: the visual columns would be read run together. -->
+        <span class="sr-only">
+          {{ first ? 'Today, ' : '' }}{{ day.date | date: 'EEEE d MMMM' }}:
+          {{ condition.description }}, high <app-measure [value]="max" />, low
+          <app-measure [value]="min" />
+        </span>
+        <span aria-hidden="true" class="w-24 shrink-0 font-medium">
+          {{ first ? 'Today' : (day.date | date: 'EEE d MMM') }}
+        </span>
+        <span aria-hidden="true" class="text-2xl leading-none">{{ condition.icon }}</span>
+        <span aria-hidden="true" class="min-w-0 flex-1 truncate text-muted-color">
+          {{ condition.description }}
+        </span>
+        <span aria-hidden="true" class="shrink-0">
+          <span class="font-medium">{{ max }}</span>
+          <span class="text-muted-color"> / {{ min }}</span>
+        </span>
+      </li>
+    }
+  </ol>
+</section>

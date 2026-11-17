@@ -2,7 +2,8 @@ export type Celsius = number;
 export type KilometresPerHour = number;
 export type Percent = number;
 export type WmoWeatherCode = number;
-// yyyy-mm-dd in the place's time zone: format it without converting it to a browser Date.
+// yyyy-mm-dd in the place's time zone. DatePipe reads it as a local calendar date, so it must
+// get no timezone argument: one would move the date to the previous or the next day.
 export type LocalDate = string;
 
 // Open-Meteo returns null for a variable its models have no data for.

@@ -4,13 +4,10 @@ import { MISSING_MEASURE } from './format-measure';
 // A lone dash is read as "dash" or skipped, so screen readers get words instead.
 @Component({
   selector: 'app-measure',
-  template: `
+  template: `<span [attr.aria-hidden]="missing() || null">{{ value() }}</span>
     @if (missing()) {
-      <span aria-hidden="true">{{ value() }}</span><span class="sr-only">not available</span>
-    } @else {
-      {{ value() }}
-    }
-  `,
+      <span class="sr-only">not available</span>
+    }`,
 })
 export class Measure {
   public readonly value = input.required<string>();

@@ -15,7 +15,7 @@ const FORECAST: Forecast = {
     windSpeed: 9,
     weatherCode: 2,
   },
-  daily: [],
+  daily: [{ date: '2026-11-17', minTemperature: 9, maxTemperature: 19, weatherCode: 2 }],
 };
 
 describe('PlaceWeather', () => {
@@ -45,6 +45,7 @@ describe('PlaceWeather', () => {
 
     expect(getForecast).toHaveBeenCalledExactlyOnceWith(FIRENZE);
     expect(element.textContent).toContain('Partly cloudy');
+    expect(element.querySelectorAll('app-daily-forecast li')).toHaveLength(1);
     expect(announcement(element)).toBe('Weather loaded');
   });
 

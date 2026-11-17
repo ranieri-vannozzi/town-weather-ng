@@ -5,10 +5,11 @@ import { ForecastService } from '../api/forecast/forecast.service';
 import type { Coordinates } from '../domain/place';
 import { LOADING_STATE, toLoadState } from '../shared/async/load-state';
 import { CurrentWeather } from './current-weather';
+import { DailyForecast } from './daily-forecast';
 
 @Component({
   selector: 'app-place-weather',
-  imports: [CurrentWeather],
+  imports: [CurrentWeather, DailyForecast],
   templateUrl: './place-weather.html',
 })
 export class PlaceWeather {
