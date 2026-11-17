@@ -1,7 +1,31 @@
-<header>
-  <h1 class="text-2xl font-semibold">Town Weather</h1>
+<a
+  href="#main-content"
+  class="sr-only rounded-border bg-primary px-4 py-2 text-primary-contrast focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
+  (click)="skipToMain($event)"
+>
+  Skip to main content
+</a>
+
+<header class="border-b border-surface bg-surface-0 dark:bg-surface-900">
+  <div class="mx-auto max-w-content px-4 py-4 sm:px-6">
+    <h1 class="text-2xl font-semibold">Town Weather</h1>
+  </div>
 </header>
 
-<main>
+<main
+  #main
+  id="main-content"
+  tabindex="-1"
+  class="mx-auto w-full max-w-content flex-1 px-4 py-6 sm:px-6"
+>
   <router-outlet />
 </main>
+
+<footer class="border-t border-surface">
+  <p class="mx-auto max-w-content px-4 py-4 text-sm text-muted-color sm:px-6">
+    Weather data by
+    <a href="https://open-meteo.com/" class="underline" rel="noopener" target="_blank">
+      Open-Meteo.com<span class="sr-only"> (opens in a new tab)</span>
+    </a>
+  </p>
+</footer>

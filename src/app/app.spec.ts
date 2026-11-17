@@ -23,4 +23,16 @@ describe('App', () => {
 
     expect(compiled.querySelector('h1')?.textContent).toContain('Town Weather');
   });
+
+  it('should move the focus to the main content without following the link', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+
+    compiled.querySelector('a[href="#main-content"]')?.dispatchEvent(click);
+
+    expect(click.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(compiled.querySelector('main'));
+  });
 });
