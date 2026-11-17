@@ -1,0 +1,70 @@
+import { Component, computed, effect, inject, input } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
+import { of, switchMap } from 'rxjs';
+import { GeocodingService } from '../api/geocoding/geocoding.service';
+import { APP_TITLE } from '../app-title';
+import { EMPTY_STATE, LOADING_STATE, toLoadState } from '../shared/async/load-state';
+import { PlaceLocationPipe } from '../shared/place/place-location.pipe';
+
+// Open-Meteo ids are positive Int32 values: anything else cannot be a place and needs no request.
+function parsePlaceId(value: string): number | null {
+  const id = Number(value);
+  return /^[1-9]\d{0,9}$/.test(value) && id <= 2_147_483_647 ? id : null;
+}
+
+@Component({
+  selector: 'app-place-page',
+  imports: [PlaceLocationPipe],
+  templateUrl: './place-page.html',
+})
+export class PlacePage {
+  public readonly id = input.required<string>();
+
+  protected readonly state = toSignal(
+    toObservable(this.id).pipe(
+      switchMap((value) => {
+        const id = parsePlaceId(value);
+        return id === null
+          ? of(EMPTY_STATE)
+          : this._geocoding.findById(id).pipe(toLoadState((place) => place === null));
+      }),
+    ),
+    { initialValue: LOADING_STATE },
+  );
+  protected readonly place = computed(() => {
+    const state = this.state();
+    return state.status === 'success' ? state.data : null;
+  });
+  // One live region that is always in the DOM: a region inserted with its text is often not read.
+  protected readonly announcement = computed(() => {
+    const state = this.state();
+    switch (state.status) {
+      case 'success':
+        return `Showing ${state.data?.name ?? ''}`;
+      case 'empty':
+        return 'Place not found';
+      case 'error':
+        return 'The place could not be loaded';
+      default:
+        return 'Loading the place...';
+    }
+  });
+
+  private readonly _title = inject(Title);
+  private readonly _geocoding = inject(GeocodingService);
+
+  constructor() {
+    // The route has no static title, so this effect is its only writer while the page is shown.
+    effect(() => {
+      const state = this.state();
+      if (state.status === 'success' && state.data) {
+        this._title.setTitle(`${state.data.name} | ${APP_TITLE}`);
+      } else {
+        this._title.setTitle(
+          state.status === 'empty' ? `Place not found | ${APP_TITLE}` : APP_TITLE,
+        );
+      }
+    });
+  }
+}

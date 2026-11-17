@@ -1,0 +1,21 @@
+<p role="status" class="sr-only">{{ announcement() }}</p>
+
+@switch (state().status) {
+  @case ('success') {
+    @if (place(); as place) {
+      <h2 class="text-2xl font-semibold">{{ place.name }}</h2>
+      <p class="mt-1 text-muted-color">{{ place | placeLocation }}</p>
+    }
+  }
+  @case ('empty') {
+    <h2 class="text-xl font-semibold">Place not found</h2>
+    <p class="mt-1 text-muted-color">The link may be wrong. Search for the city instead.</p>
+  }
+  @case ('error') {
+    <h2 class="text-xl font-semibold">The place could not be loaded</h2>
+    <p class="mt-1 text-muted-color">Check your connection and reload the page.</p>
+  }
+  @default {
+    <p aria-hidden="true" class="text-muted-color">Loading the place...</p>
+  }
+}

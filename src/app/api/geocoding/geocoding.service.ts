@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, catchError, map, of, throwError } from 'rxjs';
 import { WEATHER_CONFIG } from '../../config/weather-config';
 import type { Place } from '../../domain/place';
 import { toPlace } from '../../domain/place.mapper';
@@ -24,12 +24,19 @@ export class GeocodingService {
       .pipe(map((response) => (response.results ?? []).map((dto) => toPlace(dto))));
   }
 
-  // An unknown id is answered with HTTP 400, which reaches the caller as an HttpErrorResponse.
-  public getById(id: number): Observable<Place> {
+  // Open-Meteo answers an unknown id with HTTP 400, not 404; callers pass only valid Int32 ids.
+  public findById(id: number): Observable<Place | null> {
     return this._http
       .get<GeocodingResultDto>(`${this._config.geocodingApiUrl}/get`, {
         params: { id, language: this._config.language, format: 'json' },
       })
-      .pipe(map((dto) => toPlace(dto)));
+      .pipe(
+        map((dto) => toPlace(dto)),
+        catchError((error: unknown) =>
+          error instanceof HttpErrorResponse && error.status === 400
+            ? of(null)
+            : throwError(() => error),
+        ),
+      );
   }
 }

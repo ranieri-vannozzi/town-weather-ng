@@ -62,9 +62,9 @@ describe('GeocodingService', () => {
     });
   });
 
-  describe('getById', () => {
+  describe('findById', () => {
     it('should look up a place by its id', async () => {
-      const place = firstValueFrom(service.getById(3176959));
+      const place = firstValueFrom(service.findById(3176959));
 
       const request = http.expectOne((req) => req.url === `${config.geocodingApiUrl}/get`);
       expect(request.request.params.get('id')).toBe('3176959');
@@ -74,8 +74,8 @@ describe('GeocodingService', () => {
       expect(await place).toEqual(expect.objectContaining({ id: 3176959, name: 'Firenze' }));
     });
 
-    it('should fail with the HTTP error when the id is unknown', async () => {
-      const place = firstValueFrom(service.getById(1));
+    it('should find no place when the id is unknown', async () => {
+      const place = firstValueFrom(service.findById(1));
 
       http
         .expectOne((req) => req.url === `${config.geocodingApiUrl}/get`)
@@ -83,6 +83,16 @@ describe('GeocodingService', () => {
           { error: true, reason: 'Location ID not found.' },
           { status: 400, statusText: 'Bad Request' },
         );
+
+      expect(await place).toBeNull();
+    });
+
+    it('should fail with the HTTP error on any other failure', async () => {
+      const place = firstValueFrom(service.findById(3176959));
+
+      http
+        .expectOne((req) => req.url === `${config.geocodingApiUrl}/get`)
+        .flush(null, { status: 503, statusText: 'Service Unavailable' });
 
       await expect(place).rejects.toBeInstanceOf(HttpErrorResponse);
     });

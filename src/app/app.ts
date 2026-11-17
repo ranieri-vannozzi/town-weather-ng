@@ -1,5 +1,6 @@
-import { Component, ElementRef, viewChild } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, ElementRef, inject, viewChild } from '@angular/core';
+import { Router, RouterOutlet } from '@angular/router';
+import type { Place } from './domain/place';
 import { LocationSearch } from './search/location-search';
 
 @Component({
@@ -10,7 +11,12 @@ import { LocationSearch } from './search/location-search';
   host: { class: 'flex min-h-dvh flex-col' },
 })
 export class App {
+  private readonly _router = inject(Router);
   private readonly _main = viewChild.required<ElementRef<HTMLElement>>('main');
+
+  protected showPlace(place: Place): void {
+    void this._router.navigate(['/places', place.id]);
+  }
 
   // With <base href="/">, following "#main-content" would navigate to "/" and reload the app.
   protected skipToMain(event: Event): void {
