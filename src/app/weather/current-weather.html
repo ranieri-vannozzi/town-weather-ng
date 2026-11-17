@@ -1,0 +1,38 @@
+@let condition = weather().weatherCode | weatherCondition;
+
+<section
+  class="rounded-border border border-surface bg-surface-0 p-4 shadow-sm sm:p-6 dark:bg-surface-900"
+>
+  <h3 class="text-sm font-medium text-muted-color">Current weather</h3>
+
+  <div class="mt-3 flex items-center gap-4">
+    <span aria-hidden="true" class="text-5xl leading-none">{{ condition.icon }}</span>
+    <div>
+      <p class="text-4xl font-semibold">
+        <app-measure [value]="weather().temperature | temperature" />
+      </p>
+      <p class="text-muted-color">{{ condition.description }}</p>
+    </div>
+  </div>
+
+  <dl class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div>
+      <dt class="text-sm text-muted-color">Feels like</dt>
+      <dd class="text-lg font-medium">
+        <app-measure [value]="weather().apparentTemperature | temperature" />
+      </dd>
+    </div>
+    <div>
+      <dt class="text-sm text-muted-color">Humidity</dt>
+      <dd class="text-lg font-medium">
+        <app-measure [value]="weather().humidity | humidity" />
+      </dd>
+    </div>
+    <div>
+      <dt class="text-sm text-muted-color">Wind</dt>
+      <dd class="text-lg font-medium">
+        <app-measure [value]="weather().windSpeed | windSpeed" />
+      </dd>
+    </div>
+  </dl>
+</section>

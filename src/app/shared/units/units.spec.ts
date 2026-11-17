@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MISSING_MEASURE, formatMeasure } from './format-measure';
+import { HumidityPipe } from './humidity.pipe';
 import { TemperaturePipe } from './temperature.pipe';
 import { WindSpeedPipe } from './wind-speed.pipe';
 
@@ -48,6 +49,13 @@ describe('unit pipes', () => {
     const pipe = TestBed.runInInjectionContext(() => new WindSpeedPipe());
 
     expect(pipe.transform(10.3)).toBe(`10${NBSP}km/h`);
+    expect(pipe.transform(null)).toBe(MISSING_MEASURE);
+  });
+
+  it('should format a relative humidity in percent', () => {
+    const pipe = TestBed.runInInjectionContext(() => new HumidityPipe());
+
+    expect(pipe.transform(64.6)).toBe(`65${NBSP}%`);
     expect(pipe.transform(null)).toBe(MISSING_MEASURE);
   });
 });

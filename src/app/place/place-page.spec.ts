@@ -3,9 +3,11 @@ import { Title } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Observable, Subject, of, throwError } from 'rxjs';
+import { ForecastService } from '../api/forecast/forecast.service';
 import { GeocodingService } from '../api/geocoding/geocoding.service';
 import { routeInputBinding, routes } from '../app.routes';
-import type { Place } from '../domain/place';
+import type { Coordinates, Place } from '../domain/place';
+import type { Forecast } from '../domain/weather';
 
 const FIRENZE: Place = {
   id: 3176959,
@@ -16,7 +18,19 @@ const FIRENZE: Place = {
   country: 'Italia',
 };
 
+const FORECAST: Forecast = {
+  current: {
+    temperature: 18,
+    apparentTemperature: 17,
+    humidity: 60,
+    windSpeed: 9,
+    weatherCode: 2,
+  },
+  daily: [],
+};
+
 describe('PlacePage', () => {
+  let getForecast: ReturnType<typeof vi.fn<(place: Coordinates) => Observable<Forecast>>>;
   let findById: ReturnType<typeof vi.fn<(id: number) => Observable<Place | null>>>;
   let harness: RouterTestingHarness;
 
@@ -26,10 +40,12 @@ describe('PlacePage', () => {
 
   beforeEach(async () => {
     findById = vi.fn(() => of(FIRENZE));
+    getForecast = vi.fn(() => of(FORECAST));
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, routeInputBinding),
         { provide: GeocodingService, useValue: { findById } },
+        { provide: ForecastService, useValue: { getForecast } },
       ],
     });
     harness = await RouterTestingHarness.create();
@@ -42,6 +58,22 @@ describe('PlacePage', () => {
     expect(harness.routeNativeElement?.querySelector('h2')?.textContent).toBe('Firenze');
     expect(text()).toContain('Toscana, Italia');
     expect(TestBed.inject(Title).getTitle()).toBe('Firenze | Town Weather');
+  });
+
+  it('should show the current weather of the place', async () => {
+    await harness.navigateByUrl('/places/3176959');
+
+    expect(getForecast).toHaveBeenCalledExactlyOnceWith(FIRENZE);
+    expect(text()).toContain('Current weather');
+    expect(text()).toContain('Partly cloudy');
+  });
+
+  it('should not ask for a forecast when there is no place', async () => {
+    findById.mockReturnValue(of(null));
+
+    await harness.navigateByUrl('/places/1');
+
+    expect(getForecast).not.toHaveBeenCalled();
   });
 
   it('should announce the loading of the place', async () => {

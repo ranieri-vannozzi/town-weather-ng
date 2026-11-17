@@ -1,0 +1,17 @@
+<p role="status" class="sr-only">{{ announcement() }}</p>
+
+@let forecast = state();
+@switch (forecast.status) {
+  @case ('success') {
+    <app-current-weather [weather]="forecast.data.current" />
+  }
+  @case ('empty') {
+    <p class="text-muted-color">No weather data is available for this place.</p>
+  }
+  @case ('error') {
+    <p class="text-muted-color">The weather could not be loaded.</p>
+  }
+  @default {
+    <p aria-hidden="true" class="text-muted-color">Loading the weather...</p>
+  }
+}

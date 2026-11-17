@@ -6,6 +6,7 @@ import { GeocodingService } from '../api/geocoding/geocoding.service';
 import { APP_TITLE } from '../app-title';
 import { EMPTY_STATE, LOADING_STATE, toLoadState } from '../shared/async/load-state';
 import { PlaceLocationPipe } from '../shared/place/place-location.pipe';
+import { PlaceWeather } from '../weather/place-weather';
 
 // Open-Meteo ids are positive Int32 values: anything else cannot be a place and needs no request.
 function parsePlaceId(value: string): number | null {
@@ -15,7 +16,7 @@ function parsePlaceId(value: string): number | null {
 
 @Component({
   selector: 'app-place-page',
-  imports: [PlaceLocationPipe],
+  imports: [PlaceLocationPipe, PlaceWeather],
   templateUrl: './place-page.html',
 })
 export class PlacePage {
@@ -32,10 +33,14 @@ export class PlacePage {
     ),
     { initialValue: LOADING_STATE },
   );
-  protected readonly place = computed(() => {
-    const state = this.state();
-    return state.status === 'success' ? state.data : null;
-  });
+  // Compared by id, so an equal place never restarts the forecast request.
+  protected readonly place = computed(
+    () => {
+      const state = this.state();
+      return state.status === 'success' ? state.data : null;
+    },
+    { equal: (previous, current) => previous?.id === current?.id },
+  );
   // One live region that is always in the DOM: a region inserted with its text is often not read.
   protected readonly announcement = computed(() => {
     const state = this.state();
