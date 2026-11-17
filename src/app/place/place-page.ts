@@ -5,6 +5,7 @@ import { Button } from 'primeng/button';
 import { Skeleton } from 'primeng/skeleton';
 import { Subject, of, switchMap } from 'rxjs';
 import { GeocodingService } from '../api/geocoding/geocoding.service';
+import { FavoriteToggle } from '../favorites/favorite-toggle';
 import { APP_TITLE } from '../app-title';
 import {
   EMPTY_STATE,
@@ -23,7 +24,7 @@ function parsePlaceId(value: string): number | null {
 
 @Component({
   selector: 'app-place-page',
-  imports: [Button, PlaceLocationPipe, PlaceWeather, Skeleton],
+  imports: [Button, FavoriteToggle, PlaceLocationPipe, PlaceWeather, Skeleton],
   templateUrl: './place-page.html',
 })
 export class PlacePage {

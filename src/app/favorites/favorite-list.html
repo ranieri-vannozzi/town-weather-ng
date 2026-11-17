@@ -1,0 +1,42 @@
+<section aria-labelledby="favorites-title">
+  <h2 #heading id="favorites-title" tabindex="-1" class="text-xl font-semibold">Favorite places</h2>
+  <p role="status" class="sr-only">{{ announcement() }}</p>
+
+  @if (!store.persistent()) {
+    <p class="mt-2 text-sm text-muted-color">
+      This browser does not allow saving: the favorites will be lost when the page is closed.
+    </p>
+  }
+
+  @if (store.favorites().length > 0) {
+    <ul role="list" class="mt-3 grid gap-2 sm:grid-cols-2">
+      @for (place of store.favorites(); track place.id) {
+        <li
+          class="flex items-center gap-3 rounded-border border border-surface bg-surface-0 px-4 py-3 dark:bg-surface-900"
+        >
+          <span aria-hidden="true" class="text-primary">★</span>
+          <a class="min-w-0 flex-1 hover:underline" [routerLink]="['/places', place.id]">
+            <span class="block truncate font-medium">{{ place.name }}</span>
+            <span class="block truncate text-sm text-muted-color">
+              {{ place | placeLocation }}
+            </span>
+          </a>
+          <button
+            pButton
+            type="button"
+            [text]="true"
+            size="small"
+            [attr.aria-label]="'Remove ' + place.name + ' from favorites'"
+            (click)="remove(place)"
+          >
+            Remove
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="mt-2 text-muted-color">
+      No favorites yet. Open a place and press Favorite to keep it here.
+    </p>
+  }
+</section>
