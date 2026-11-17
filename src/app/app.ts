@@ -1,9 +1,10 @@
 import { Component, ElementRef, viewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { LocationSearch } from './search/location-search';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, LocationSearch],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   host: { class: 'flex min-h-dvh flex-col' },
