@@ -35,6 +35,7 @@ describe('LocationSearch', () => {
   }
 
   beforeEach(async () => {
+    Element.prototype.scrollIntoView = vi.fn();
     search = vi.fn(() => of([ROMA]));
     TestBed.configureTestingModule({
       imports: [LocationSearch],
@@ -69,6 +70,45 @@ describe('LocationSearch', () => {
     expect(chosen).toEqual([ROMA]);
     expect(element().querySelector('input')?.value).toBe('');
     expect(element().querySelector('input')?.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('should choose a place with the keyboard', async () => {
+    const chosen: Place[] = [];
+    fixture.componentInstance.placeSelected.subscribe((place) => chosen.push(place));
+    await type('Roma');
+    const input = element().querySelector('input');
+
+    input?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    await fixture.whenStable();
+    expect(input?.getAttribute('aria-activedescendant')).toBe('location-search-option-0');
+    expect(element().querySelector('[role="option"]')?.getAttribute('aria-selected')).toBe('true');
+
+    input?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await fixture.whenStable();
+    expect(chosen).toEqual([ROMA]);
+  });
+
+  it('should not reopen the previous results once a place is chosen', async () => {
+    await type('Roma');
+    const input = element().querySelector('input');
+    input?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    input?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await fixture.whenStable();
+
+    input?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    await fixture.whenStable();
+
+    expect(input?.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('should close the list with Escape', async () => {
+    await type('Roma');
+    const input = element().querySelector('input');
+
+    input?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+
+    expect(input?.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('should ignore a right click on a place', async () => {

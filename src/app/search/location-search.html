@@ -1,7 +1,10 @@
 <div class="relative">
   <label for="location-search" class="sr-only">Search for a place</label>
   <input
+    #navigation="appListboxNavigation"
     pInputText
+    appListboxNavigation
+    optionIdPrefix="location-search-option"
     id="location-search"
     type="search"
     role="combobox"
@@ -11,10 +14,15 @@
     placeholder="Search for a city"
     class="w-full"
     [attr.aria-expanded]="listOpen()"
+    [open]="listOpen()"
+    [optionCount]="places().length"
     [value]="query()"
     (input)="onInput($event)"
     (focus)="expanded.set(true)"
     (blur)="expanded.set(false)"
+    (openRequested)="expanded.set(true)"
+    (optionChosen)="choose($event)"
+    (dismissed)="expanded.set(false)"
   />
 
   <ul
@@ -30,9 +38,12 @@
       <li
         role="option"
         tabindex="-1"
-        aria-selected="false"
-        class="flex cursor-pointer flex-col px-3 py-2 hover:bg-emphasis"
-        (mousedown)="select($event, place)"
+        class="flex cursor-pointer flex-col px-3 py-2"
+        [id]="navigation.optionId($index)"
+        [attr.aria-selected]="$index === navigation.activeIndex()"
+        [class.bg-highlight]="$index === navigation.activeIndex()"
+        (mouseenter)="navigation.activate($index)"
+        (mousedown)="onOptionMousedown($event, $index)"
       >
         <span class="font-medium">{{ place.name }}</span>
         <span class="text-sm text-muted-color">{{ place | placeLocation }}</span>
