@@ -65,4 +65,12 @@ describe('toPlace', () => {
     expect(berlin.region).toBe('Berlin');
     expect(berlin.country).toBe('Deutschland');
   });
+
+  it('should keep a known population and drop a missing one', () => {
+    const base = { id: 1, name: 'Paris', latitude: 48.85, longitude: 2.35 };
+
+    expect(toPlace({ ...base, population: 2138551 }).population).toBe(2138551);
+    expect(toPlace({ ...base, population: 0 }).population).toBeUndefined();
+    expect(toPlace(base).population).toBeUndefined();
+  });
 });

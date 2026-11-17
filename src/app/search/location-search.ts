@@ -7,11 +7,12 @@ import type { Place } from '../domain/place';
 import { IDLE_STATE } from '../shared/async/load-state';
 import { ListboxNavigation } from '../shared/a11y/listbox-navigation.directive';
 import { PlaceLocationPipe } from '../shared/place/place-location.pipe';
+import { PopulationPipe } from '../shared/place/population.pipe';
 import { searchPlaces } from './search-places';
 
 @Component({
   selector: 'app-location-search',
-  imports: [InputText, ListboxNavigation, PlaceLocationPipe],
+  imports: [InputText, ListboxNavigation, PlaceLocationPipe, PopulationPipe],
   templateUrl: './location-search.html',
 })
 export class LocationSearch {

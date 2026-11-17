@@ -57,6 +57,33 @@ describe('LocationSearch', () => {
     expect(element().querySelector('[role="status"]')?.textContent).toContain('1 place found');
   });
 
+  function subtitle(): string {
+    const text = element().querySelector('[role="option"] .text-sm')?.textContent ?? '';
+    return text.replace(/\s+/g, ' ').trim();
+  }
+
+  it('should show the population to tell places with the same name apart', async () => {
+    search.mockReturnValue(of([{ ...ROMA, population: 2318895 }]));
+
+    await type('Roma');
+
+    expect(subtitle()).toBe('Italia · 2.3M people');
+  });
+
+  it('should show only the areas when the population is unknown', async () => {
+    await type('Roma');
+
+    expect(subtitle()).toBe('Italia');
+  });
+
+  it('should not start with a separator when the place has no area to show', async () => {
+    search.mockReturnValue(of([{ ...ROMA, country: undefined, population: 2318895 }]));
+
+    await type('Roma');
+
+    expect(subtitle()).toBe('2.3M people');
+  });
+
   it('should emit the chosen place and reset the search', async () => {
     const chosen: Place[] = [];
     fixture.componentInstance.placeSelected.subscribe((place) => chosen.push(place));

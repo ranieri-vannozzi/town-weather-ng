@@ -10,4 +10,5 @@ export interface Place extends Coordinates {
   readonly subregion?: string;
   readonly country?: string;
   readonly countryCode?: string;
+  readonly population?: number;
 }

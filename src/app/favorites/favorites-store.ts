@@ -25,7 +25,12 @@ function isPlace(value: unknown): value is Place {
 function parseFavorites(json: string | null): readonly Place[] {
   try {
     const value: unknown = JSON.parse(json ?? '[]');
-    const places = Array.isArray(value) ? value.filter(isPlace) : [];
+    // A bad population is display-only: drop it, not the whole favorite.
+    const places = (Array.isArray(value) ? value.filter(isPlace) : []).map((place) =>
+      typeof place.population === 'number' && place.population > 0
+        ? place
+        : { ...place, population: undefined },
+    );
     return [...new Map(places.map((place) => [place.id, place])).values()];
   } catch {
     return [];

@@ -7,6 +7,11 @@ function optionalText(value: string | undefined): string | undefined {
   return text === '' ? undefined : text;
 }
 
+// Small places come without a population, or with 0 meaning unknown.
+function optionalPopulation(value: number | undefined): number | undefined {
+  return value !== undefined && value > 0 ? value : undefined;
+}
+
 export function toPlace(dto: GeocodingResultDto): Place {
   return {
     id: dto.id,
@@ -17,5 +22,6 @@ export function toPlace(dto: GeocodingResultDto): Place {
     subregion: optionalText(dto.admin2),
     country: optionalText(dto.country),
     countryCode: optionalText(dto.country_code),
+    population: optionalPopulation(dto.population),
   };
 }

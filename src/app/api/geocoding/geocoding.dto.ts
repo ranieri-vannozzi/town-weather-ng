@@ -7,6 +7,7 @@ export interface GeocodingResultDto {
   readonly admin2?: string;
   readonly country?: string;
   readonly country_code?: string;
+  readonly population?: number;
 }
 
 // Open-Meteo omits `results` when nothing matches.

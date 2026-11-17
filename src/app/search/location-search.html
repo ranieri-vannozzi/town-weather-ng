@@ -46,7 +46,13 @@
         (mousedown)="onOptionMousedown($event, $index)"
       >
         <span class="font-medium">{{ place.name }}</span>
-        <span class="text-sm text-muted-color">{{ place | placeLocation }}</span>
+        @let location = place | placeLocation;
+        <span class="text-sm text-muted-color">
+          {{ location }}
+          @if (place.population; as population) {
+            {{ location ? '·' : '' }} {{ population | population }}
+          }
+        </span>
       </li>
     }
   </ul>

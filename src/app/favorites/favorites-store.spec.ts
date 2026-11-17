@@ -95,6 +95,18 @@ describe('FavoritesStore', () => {
     expect(createStore().favorites()).toEqual([ROMA]);
   });
 
+  it('should drop only a bad population, not the favorite', () => {
+    stored.set(
+      KEY,
+      JSON.stringify([
+        { ...ROMA, population: '2.3M' },
+        { ...LONDON, population: -5 },
+      ]),
+    );
+
+    expect(createStore().favorites()).toEqual([ROMA, LONDON]);
+  });
+
   it('should keep a place once when it is stored twice', () => {
     stored.set(KEY, JSON.stringify([ROMA, LONDON, ROMA]));
 
