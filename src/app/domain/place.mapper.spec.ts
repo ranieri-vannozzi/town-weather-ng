@@ -32,4 +32,37 @@ describe('toPlace', () => {
     expect(place.region).toBeUndefined();
     expect(place.country).toBeUndefined();
   });
+
+  it('should treat the empty areas sent by the API as missing', () => {
+    const berlin = toPlace({
+      id: 2950159,
+      name: 'Berlin',
+      latitude: 52.52,
+      longitude: 13.41,
+      admin1: 'Berlin',
+      admin2: '',
+      country: ' ',
+      country_code: '',
+    });
+
+    expect(berlin.region).toBe('Berlin');
+    expect(berlin.subregion).toBeUndefined();
+    expect(berlin.country).toBeUndefined();
+    expect(berlin.countryCode).toBeUndefined();
+  });
+
+  it('should trim the name and the areas', () => {
+    const berlin = toPlace({
+      id: 2950159,
+      name: 'Berlin ',
+      latitude: 52.52,
+      longitude: 13.41,
+      admin1: ' Berlin ',
+      country: 'Deutschland ',
+    });
+
+    expect(berlin.name).toBe('Berlin');
+    expect(berlin.region).toBe('Berlin');
+    expect(berlin.country).toBe('Deutschland');
+  });
 });
