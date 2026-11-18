@@ -1,6 +1,6 @@
 <p role="status" class="sr-only">{{ announcement() }}</p>
 
-@switch (retrying() ? 'error' : state().status) {
+@switch (load.retrying() ? 'error' : load.state().status) {
   @case ('success') {
     @if (place(); as place) {
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -21,11 +21,10 @@
   @case ('error') {
     <h2 class="text-xl font-semibold">The place could not be loaded</h2>
     <p class="mt-1 text-muted-color">Check your connection and try again.</p>
-    <p-button
+    <app-retry-button
       class="mt-4 inline-block"
-      [label]="retrying() ? 'Trying again...' : 'Try again'"
-      [outlined]="true"
-      (onClick)="retry()"
+      [retrying]="load.retrying()"
+      (retry)="load.retry()"
     />
   }
   @default {

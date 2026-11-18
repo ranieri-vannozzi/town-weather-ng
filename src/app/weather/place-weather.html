@@ -1,15 +1,14 @@
 <p role="status" class="sr-only">{{ announcement() }}</p>
 
-@let forecast = state();
-@if (retrying() || forecast.status === 'error') {
+@let forecast = load.state();
+@if (load.retrying() || forecast.status === 'error') {
   <div class="rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900">
     <p class="font-medium">The weather could not be loaded.</p>
     <p class="mt-1 text-muted-color">Check your connection and try again.</p>
-    <p-button
+    <app-retry-button
       class="mt-4 inline-block"
-      [label]="retrying() ? 'Trying again...' : 'Try again'"
-      [outlined]="true"
-      (onClick)="retry()"
+      [retrying]="load.retrying()"
+      (retry)="load.retry()"
     />
   </div>
 } @else {

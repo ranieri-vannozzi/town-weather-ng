@@ -1,5 +1,5 @@
 import { Observable, Subject, firstValueFrom, of, switchMap, throwError, toArray } from 'rxjs';
-import { LoadState, loadWithRetries, toLoadState } from './load-state';
+import { LoadState, toLoadState } from './load-state';
 
 function states<T>(source: Observable<LoadState<T>>): Promise<LoadState<T>[]> {
   return firstValueFrom(source.pipe(toArray()));
@@ -80,33 +80,5 @@ describe('toLoadState', () => {
       'success',
     ]);
     subscription.unsubscribe();
-  });
-});
-
-describe('loadWithRetries', () => {
-  it('should load once and then again on every retry', () => {
-    const retries = new Subject<void>();
-    const load = vi.fn(() => of<LoadState<number>>({ status: 'success', data: 21 }));
-    const subscription = loadWithRetries(retries, load).subscribe();
-
-    retries.next();
-    retries.next();
-
-    expect(load).toHaveBeenCalledTimes(3);
-    subscription.unsubscribe();
-  });
-
-  it('should cancel a running load when the user retries', () => {
-    const retries = new Subject<void>();
-    const pending = new Subject<LoadState<number>>();
-    const load = vi.fn(() => pending);
-    const subscription = loadWithRetries(retries, load).subscribe();
-
-    retries.next();
-
-    expect(pending.observed).toBe(true);
-    expect(load).toHaveBeenCalledTimes(2);
-    subscription.unsubscribe();
-    expect(pending.observed).toBe(false);
   });
 });

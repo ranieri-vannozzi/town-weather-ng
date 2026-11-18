@@ -1,18 +1,13 @@
-import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { Button } from 'primeng/button';
 import { Skeleton } from 'primeng/skeleton';
-import { Subject, of, switchMap } from 'rxjs';
+import { of } from 'rxjs';
 import { GeocodingService } from '../api/geocoding/geocoding.service';
 import { FavoriteToggle } from '../favorites/favorite-toggle';
 import { APP_TITLE } from '../app-title';
-import {
-  EMPTY_STATE,
-  LOADING_STATE,
-  loadWithRetries,
-  toLoadState,
-} from '../shared/async/load-state';
+import { EMPTY_STATE, toLoadState } from '../shared/async/load-state';
+import { RetryButton } from '../shared/async/retry-button';
+import { retryableLoad } from '../shared/async/retryable-load';
 import { PlaceLocationPipe } from '../shared/place/place-location.pipe';
 import { PlaceWeather } from '../weather/place-weather';
 
@@ -24,41 +19,29 @@ function parsePlaceId(value: string): number | null {
 
 @Component({
   selector: 'app-place-page',
-  imports: [Button, FavoriteToggle, PlaceLocationPipe, PlaceWeather, Skeleton],
+  imports: [FavoriteToggle, PlaceLocationPipe, PlaceWeather, RetryButton, Skeleton],
   templateUrl: './place-page.html',
 })
 export class PlacePage {
   public readonly id = input.required<string>();
 
-  protected readonly state = toSignal(
-    toObservable(this.id).pipe(
-      switchMap((value) => {
-        const id = parsePlaceId(value);
-        return id === null
-          ? of(EMPTY_STATE)
-          : loadWithRetries(this._retries, () =>
-              this._geocoding.findById(id).pipe(toLoadState((place) => place === null)),
-            );
-      }),
-    ),
-    { initialValue: LOADING_STATE },
-  );
+  protected readonly load = retryableLoad(this.id, (value) => {
+    const id = parsePlaceId(value);
+    return id === null
+      ? of(EMPTY_STATE)
+      : this._geocoding.findById(id).pipe(toLoadState((place) => place === null));
+  });
   // Compared by id, so an equal place never restarts the forecast request.
   protected readonly place = computed(
     () => {
-      const state = this.state();
+      const state = this.load.state();
       return state.status === 'success' ? state.data : null;
     },
     { equal: (previous, current) => previous?.id === current?.id },
   );
-  // On while the retried request loads: the error and its focused button stay on screen.
-  protected readonly retrying = linkedSignal<string, boolean>({
-    source: () => this.state().status,
-    computation: (status, previous) => status === 'loading' && (previous?.value ?? false),
-  });
   // One live region that is always in the DOM: a region inserted with its text is often not read.
   protected readonly announcement = computed(() => {
-    const state = this.state();
+    const state = this.load.state();
     switch (state.status) {
       case 'success':
         return `Showing ${state.data?.name ?? ''}`;
@@ -72,13 +55,12 @@ export class PlacePage {
   });
 
   private readonly _title = inject(Title);
-  private readonly _retries = new Subject<void>();
   private readonly _geocoding = inject(GeocodingService);
 
   constructor() {
     // The route has no static title, so this effect is its only writer while the page is shown.
     effect(() => {
-      const state = this.state();
+      const state = this.load.state();
       if (state.status === 'success' && state.data) {
         this._title.setTitle(`${state.data.name} | ${APP_TITLE}`);
       } else {
@@ -87,12 +69,5 @@ export class PlacePage {
         );
       }
     });
-  }
-
-  protected retry(): void {
-    if (!this.retrying()) {
-      this.retrying.set(true);
-      this._retries.next();
-    }
   }
 }
