@@ -1,5 +1,6 @@
 import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
+import { APP_TITLE } from './app-title';
 import type { Place } from './domain/place';
 import { LocationSearch } from './search/location-search';
 
@@ -7,10 +8,11 @@ import { LocationSearch } from './search/location-search';
   selector: 'app-root',
   imports: [RouterOutlet, LocationSearch],
   templateUrl: './app.html',
-  styleUrl: './app.scss',
   host: { class: 'flex min-h-dvh flex-col' },
 })
 export class App {
+  protected readonly title = APP_TITLE;
+
   private readonly _router = inject(Router);
   private readonly _main = viewChild.required<ElementRef<HTMLElement>>('main');
 

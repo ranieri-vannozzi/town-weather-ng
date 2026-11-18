@@ -10,7 +10,7 @@
   <div
     class="mx-auto flex max-w-content flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
   >
-    <h1 class="text-2xl font-semibold">Town Weather</h1>
+    <h1 class="text-2xl font-semibold">{{ title }}</h1>
     <app-location-search class="w-full sm:w-96" (placeSelected)="showPlace($event)" />
   </div>
 </header>
