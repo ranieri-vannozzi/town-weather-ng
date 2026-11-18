@@ -15,7 +15,8 @@
 } @else {
   @switch (forecast.status) {
     @case ('success') {
-      <div class="grid gap-4">
+      <!-- minmax(0, 1fr): the truncated forecast descriptions must not widen the column. -->
+      <div class="grid grid-cols-1 gap-4">
         <app-current-weather [weather]="forecast.data.current" />
         @if (forecast.data.daily.length > 0) {
           <app-daily-forecast [days]="forecast.data.daily" />
