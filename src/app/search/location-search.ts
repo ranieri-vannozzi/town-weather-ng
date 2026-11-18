@@ -1,5 +1,6 @@
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { FormField, form } from '@angular/forms/signals';
 import { InputText } from 'primeng/inputtext';
 import { GeocodingService } from '../api/geocoding/geocoding.service';
 import { WEATHER_CONFIG } from '../config/weather-config';
@@ -12,18 +13,19 @@ import { searchPlaces } from './search-places';
 
 @Component({
   selector: 'app-location-search',
-  imports: [InputText, ListboxNavigation, PlaceLocationPipe, PopulationPipe],
+  imports: [FormField, InputText, ListboxNavigation, PlaceLocationPipe, PopulationPipe],
   templateUrl: './location-search.html',
 })
 export class LocationSearch {
   public readonly placeSelected = output<Place>();
 
   protected readonly query = signal('');
+  protected readonly expanded = signal(false);
+  protected readonly searchForm = form(this.query);
   protected readonly state = toSignal(
     searchPlaces(toObservable(this.query), inject(GeocodingService), inject(WEATHER_CONFIG)),
     { initialValue: IDLE_STATE },
   );
-  protected readonly expanded = signal(false);
   protected readonly places = computed(() => {
     const state = this.state();
     return state.status === 'success' ? state.data : [];
@@ -55,11 +57,6 @@ export class LocationSearch {
   );
 
   private readonly _minQueryLength = inject(WEATHER_CONFIG).minQueryLength;
-
-  protected onInput(event: Event): void {
-    this.query.set((event.target as HTMLInputElement).value);
-    this.expanded.set(true);
-  }
 
   protected choose(index: number): void {
     const place = this.places()[index];
